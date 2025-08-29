@@ -16,15 +16,17 @@ fn main() {
         glfw::OpenGlProfileHint::Core,
     ));
 
-    // Crear ventana
-    let (mut window, events) = glfw
-        .create_window(
+    let (mut window, events) = glfw.with_primary_monitor(|f, m| {
+        f.create_window(
             SCR_WIDTH,
             SCR_HEIGHT,
             "BlackHole Simulator",
-            glfw::WindowMode::Windowed,
+            m.map_or(glfw::WindowMode::Windowed, |monitor| {
+                glfw::WindowMode::FullScreen(monitor)
+            }),
         )
-        .expect("Error al crear ventana de GLFW");
+        .expect("Error al crear ventana")
+    });
 
     window.make_current();
     window.set_key_polling(true);
